@@ -38,7 +38,7 @@ State: table `local_blueprint_course` (per course: `content` = the course model 
 
 ## Requirements
 
-Moodle 5.1 or later (tested on 5.1 and 5.3), PHP 8.2 or later. No other plugin.
+Moodle 5.2 or later (tested on 5.2 and 5.3), PHP 8.2 or later. No other plugin.
 
 ## Installation
 
