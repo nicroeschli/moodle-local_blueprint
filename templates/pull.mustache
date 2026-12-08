@@ -1,0 +1,72 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_blueprint/pull
+
+    Review and pull a course from its blueprint: status, lock, what a pull changes, the actions.
+
+    Example context (json):
+    {"backurl": "#", "formurl": "#", "sesskey": "abc", "hasblueprint": true, "blueprint": "Basics (blueprint)",
+     "blueprinturl": "#", "status": "Behind the blueprint", "lock": "Open: pulls are possible until the course starts.",
+     "haschanges": true, "changes": [{"what": "changed", "key": "changed", "kind": "Page", "name": "Welcome", "detail": ""},
+     {"what": "added", "key": "added", "kind": "Quiz", "name": "Check", "detail": ""}],
+     "hasunresolved": true, "unresolved": [{"text": "Quiz \"Check\": a restriction (group) refers to something that is not copied."}],
+     "canpull": true, "canlock": true, "canunlock": false, "canauto": false, "canunlink": true}
+}}
+<div class="local-blueprint-pull">
+    {{#backurl}}<p><a class="btn btn-secondary btn-sm" href="{{backurl}}">{{#str}}backtoblueprints, local_blueprint{{/str}}</a></p>{{/backurl}}
+    {{^hasblueprint}}
+    <p>{{#str}}noblueprint, local_blueprint{{/str}}</p>
+    {{/hasblueprint}}
+    {{#hasblueprint}}
+    <dl>
+        <dt>{{#str}}blueprint, local_blueprint{{/str}}</dt>
+        <dd><a href="{{blueprinturl}}">{{blueprint}}</a></dd>
+        <dt>{{#str}}status, local_blueprint{{/str}}</dt>
+        <dd data-status>{{status}}</dd>
+        <dt>{{#str}}lockhead, local_blueprint{{/str}}</dt>
+        <dd data-lock>{{lock}}</dd>
+    </dl>
+    <h3 class="h4">{{#str}}changes, local_blueprint{{/str}}</h3>
+    {{#haschanges}}
+    <ul data-changes>
+        {{#changes}}
+        <li><strong>{{what}}</strong> {{kind}}: {{name}}{{#detail}} ({{detail}}){{/detail}}</li>
+        {{/changes}}
+    </ul>
+    {{/haschanges}}
+    {{^haschanges}}
+    <p data-nochanges>{{#str}}nochanges, local_blueprint{{/str}}</p>
+    {{/haschanges}}
+    {{#hasunresolved}}
+    <h3 class="h4">{{#str}}unresolvedhead, local_blueprint{{/str}}</h3>
+    <ul data-unresolved>
+        {{#unresolved}}
+        <li>{{text}}</li>
+        {{/unresolved}}
+    </ul>
+    {{/hasunresolved}}
+    <form method="post" action="{{formurl}}" class="d-flex flex-wrap gap-2">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        {{#canpull}}<button type="submit" name="action" value="pull" class="btn btn-primary">{{#str}}pull, local_blueprint{{/str}}</button>{{/canpull}}
+        {{#canlock}}<button type="submit" name="action" value="lock" class="btn btn-secondary">{{#str}}lock, local_blueprint{{/str}}</button>{{/canlock}}
+        {{#canunlock}}<button type="submit" name="action" value="unlock" class="btn btn-secondary">{{#str}}unlock, local_blueprint{{/str}}</button>{{/canunlock}}
+        {{#canauto}}<button type="submit" name="action" value="auto" class="btn btn-secondary">{{#str}}lockauto, local_blueprint{{/str}}</button>{{/canauto}}
+        {{#canunlink}}<button type="submit" name="action" value="unlink" class="btn btn-outline-danger">{{#str}}unlink, local_blueprint{{/str}}</button>{{/canunlink}}
+    </form>
+    {{/hasblueprint}}
+</div>
