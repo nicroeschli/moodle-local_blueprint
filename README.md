@@ -6,6 +6,24 @@ Course blueprints keep many copies of the same course in step with one source. A
 
 Any course can be a blueprint. No other plugin is needed.
 
+## Screenshots
+
+**Course blueprints overview** (Site administration > Courses > Course blueprints): every run of a blueprint with its start date and status.
+
+![Course blueprints overview with runs that are locked, behind, up to date and not pulled yet](docs/blueprint-1-overview.png)
+
+**Review and pull**: what a pull changes in this run, and which restrictions cannot be carried, before anything is written.
+
+![Review and pull page listing changed, added and removed activities and a restriction that cannot be carried](docs/blueprint-2-review-and-pull.png)
+
+**A run after the pull**: an ordinary Moodle course with the blueprint's sections, activities and completion; "Blueprint" in the course navigation leads back to Review and pull.
+
+![Run course after a pull, with the Blueprint entry in the More menu](docs/blueprint-3-run-after-pull.png)
+
+**A run that has started** is locked; only a site administrator can override the lock.
+
+![Review and pull page of a started run: locked, with Unlock (override)](docs/blueprint-4-locked-run.png)
+
 ## How it works
 
 1. Pick or edit a blueprint course. It is an ordinary Moodle course.
