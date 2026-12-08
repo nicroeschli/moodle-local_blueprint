@@ -182,7 +182,7 @@ final class upstream_test extends \advanced_testcase {
     }
 
     /**
-     * Item 15: the review page (status, changes) only reads: no idnumbers, no state written; it still sees the section
+     * The review page (status, changes) only reads: no idnumbers, no state written; it still sees the section
      * under the key a pull will give it.
      */
     public function test_review_page_get_does_not_claim(): void {
@@ -202,7 +202,7 @@ final class upstream_test extends \advanced_testcase {
     }
 
     /**
-     * Review fix: the blueprint's lock is held for the whole run pull (taken before the run's), so a second pull of the
+     * The blueprint's lock is held for the whole run pull (taken before the run's), so a second pull of the
      * same run cannot snapshot a newer blueprint version and apply it before this one's older snapshot.
      */
     public function test_pull_holds_the_blueprint_lock_while_it_writes_the_run(): void {
@@ -229,7 +229,7 @@ final class upstream_test extends \advanced_testcase {
     }
 
     /**
-     * Review 2: a link or pull that would close a cycle (the blueprint pulls from the run, directly or further up,
+     * A link or pull that would close a cycle (the blueprint pulls from the run, directly or further up,
      * by link or by its last pull) is refused; pulls along it would take the two course locks in both orders.
      */
     public function test_link_and_pull_refuse_a_cycle(): void {
@@ -256,7 +256,7 @@ final class upstream_test extends \advanced_testcase {
     }
 
     /**
-     * Item 15: a run locked after the caller's check (while it waited for the run's lock) is not pulled.
+     * A run locked after the caller's check (while it waited for the run's lock) is not pulled.
      */
     public function test_pull_rechecks_the_run_lock_inside_the_lock(): void {
         $run = $this->new_run();

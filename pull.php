@@ -27,8 +27,8 @@ require(__DIR__ . '/../../config.php');
 use local_blueprint\upstream;
 use local_blueprint\view;
 
-$course = get_course(required_param('id', PARAM_INT));
 require_login();
+$course = get_course(required_param('id', PARAM_INT));
 $context = context_course::instance($course->id);
 require_capability('local/blueprint:pull', $context);
 $url = new moodle_url('/local/blueprint/pull.php', ['id' => $course->id]);

@@ -34,7 +34,7 @@ $capabilities = [
     ],
     // Pull a course from its blueprint (overwrites the pulled sections) and lock it.
     'local/blueprint:pull' => [
-        'riskbitmask' => RISK_XSS,
+        'riskbitmask' => RISK_XSS | RISK_DATALOSS,
         'captype' => 'write',
         'contextlevel' => CONTEXT_COURSE,
         'archetypes' => ['manager' => CAP_ALLOW],

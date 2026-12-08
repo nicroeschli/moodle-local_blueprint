@@ -354,28 +354,36 @@ class model {
         );
         $backupid = $bc->get_backupid();
         $basepath = $bc->get_plan()->get_basepath();
-        $bc->execute_plan();
-        $bc->destroy();
-        $rc = new \restore_controller(
-            $backupid,
-            $course->id,
-            \backup::INTERACTIVE_NO,
-            \backup::MODE_IMPORT,
-            $admin,
-            \backup::TARGET_EXISTING_ADDING
-        );
-        $rc->execute_precheck();
-        $rc->execute_plan();
-        $oldctx = \context_module::instance($cmid)->id;
         $newid = 0;
-        foreach ($rc->get_plan()->get_tasks() as $task) {
-            if ($task instanceof \restore_activity_task && (int) $task->get_old_contextid() === (int) $oldctx) {
-                $newid = (int) $task->get_moduleid();
+        $rc = null;
+        try {
+            try {
+                $bc->execute_plan();
+            } finally {
+                $bc->destroy();
             }
-        }
-        $rc->destroy();
-        if (empty($CFG->keeptempdirectoriesonbackup)) {
-            fulldelete($basepath);
+            $rc = new \restore_controller(
+                $backupid,
+                $course->id,
+                \backup::INTERACTIVE_NO,
+                \backup::MODE_IMPORT,
+                $admin,
+                \backup::TARGET_EXISTING_ADDING
+            );
+            if ($rc->execute_precheck()) {
+                $rc->execute_plan();
+                $oldctx = \context_module::instance($cmid)->id;
+                foreach ($rc->get_plan()->get_tasks() as $task) {
+                    if ($task instanceof \restore_activity_task && (int) $task->get_old_contextid() === (int) $oldctx) {
+                        $newid = (int) $task->get_moduleid();
+                    }
+                }
+            }
+        } finally {
+            $rc?->destroy();
+            if (empty($CFG->keeptempdirectoriesonbackup)) {
+                fulldelete($basepath);
+            }
         }
         $newid || throw new \moodle_exception('error', 'error', '', null, "{$course->shortname}: copy of activity $cmid failed");
         return $newid;
@@ -657,7 +665,7 @@ class model {
     }
 
     /**
-     * First sync of a course built before 4c (the pattern-2 template, run courses): its sections take the keys of the
+     * First sync of a course built before section keys existed (run courses): its sections take the keys of the
      * sections with the same title ($titles key => title); the others stay unmapped.
      *
      * @param \stdClass $course
@@ -847,7 +855,7 @@ class model {
 
     /**
      * Visibility of the managed activities: `visible: trainers` (code only) hides from participants (trainers and
-     * coordinators see hidden activities); `visible: stealth` (7l: the LTI activity of a lab step) is available by link,
+     * coordinators see hidden activities); `visible: stealth` (e.g. the LTI activity of a lab step) is available by link,
      * not listed (the step's Start lab opens it).
      *
      * @param \stdClass $course course
@@ -904,7 +912,7 @@ class model {
                 continue;
             }
             $sec = $DB->get_record('course_sections', ['course' => $course->id, 'section' => $pos0 + 1]);
-            $seq = $sec->sequence === '' ? [] : explode(',', $sec->sequence);
+            $seq = (string) $sec->sequence === '' ? [] : explode(',', (string) $sec->sequence);
             $mine = array_values(array_filter(array_map(
                 fn($a) => isset($managed[$a['idnumber']]) ? (string) $managed[$a['idnumber']][0] : null,
                 $sections[$key]['activities']
@@ -939,13 +947,15 @@ class model {
         }
         if (in_array($type, self::built_types(), true)) {
             // Built from its files by its provider (unchanged fingerprint = nothing happens).
-            $a['src'] ?? throw new \moodle_exception(
-                'error',
-                'error',
-                '',
-                null,
-                "{$course->shortname}: {$a['idnumber']} has no build source"
-            );
+            if (($a['src']['adef']['type'] ?? null) !== $type || !is_string($a['src']['dir'] ?? null)) {
+                throw new \moodle_exception(
+                    'error',
+                    'error',
+                    '',
+                    null,
+                    "{$course->shortname}: {$a['idnumber']} has no build source of type $type"
+                );
+            }
             return self::builder($type)->build(
                 $course,
                 (int) $sec->section,
@@ -1038,7 +1048,7 @@ class model {
                 }
             }
         }
-        // Completion is code only (runs): existing activities follow a changed rule too (7l: steps).
+        // Completion is code only (runs): existing activities follow a changed rule too.
         if ($cm && isset($adef['completion'])) {
             $want = self::completion($adef);
             // Completionusegrade is an add_moduleinfo field; the column is completiongradeitemnumber (0 = use grade).
@@ -1146,6 +1156,8 @@ class model {
             course_delete_section($course, $sec, true);
             $say('delete', "section {$sec->name} ({$course->shortname})");
         }
-        unset($layout[$sid]);
+        if ($sid !== false) {
+            unset($layout[$sid]);
+        }
     }
 }

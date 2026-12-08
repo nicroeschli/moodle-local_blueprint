@@ -58,7 +58,9 @@ class link extends \moodleform {
                 $errors[$name] = get_string('nocourse', 'local_blueprint');
             }
         }
-        if (!$errors && ($ids['run'] === $ids['blueprint'] || $ids['run'] === SITEID)) {
+        if (!$errors && $ids['blueprint'] === SITEID) {
+            $errors['blueprint'] = get_string('linkself', 'local_blueprint');
+        } else if (!$errors && ($ids['run'] === $ids['blueprint'] || $ids['run'] === SITEID)) {
             $errors['run'] = get_string('linkself', 'local_blueprint');
         } else if (!$errors && \local_blueprint\upstream::leads_to(get_course($ids['blueprint']), $ids['run'])) {
             $errors['run'] = get_string('linkcycle', 'local_blueprint');

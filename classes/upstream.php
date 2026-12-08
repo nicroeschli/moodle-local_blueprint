@@ -152,7 +152,7 @@ class upstream {
      * The template as runs see it: sections (module copies included, other activities as copies), order, meta, hash.
      * A blueprint edited in Moodle only (no file side) gives its completion and restrictions as meta (model::moodle_meta()).
      *
-     * Read-only unless $claim (item 15): GET pages see unkeyed sections under the keys claim() would give them; only a
+     * Read-only unless $claim: GET pages see unkeyed sections under the keys claim() would give them; only a
      * pull, under the blueprint's lock, writes keys and idnumbers.
      *
      * @param \stdClass $tpl
@@ -180,7 +180,7 @@ class upstream {
     }
 
     /**
-     * Run lock (4c): pulls only before the first day. 'locked' (coordinator, earlier) or 'unlocked' (site admin
+     * Run lock: pulls only before the first day. 'locked' (coordinator, earlier) or 'unlocked' (site admin
      * override) in runlock_<courseid>; otherwise locked from the course start (first run day 00:00) on.
      *
      * @param \stdClass $course
@@ -309,7 +309,7 @@ class upstream {
     }
 
     /**
-     * Run sections mapped to the template's keys by title (runs built before 4c).
+     * Run sections mapped to the template's keys by title (runs built before the run lock).
      *
      * @param \stdClass $course
      * @param array $tpl
@@ -660,7 +660,7 @@ class upstream {
     }
 
     /**
-     * Sync step of a run course (make sync-runs): a run without a pull gets its template once (unless locked); then
+     * Sync step of a run course: a run without a pull gets its template once (unless locked); then
      * the code-only parts that follow the run's dates (section `opens`). Returns managed activities for the post pass.
      *
      * @param \stdClass $course
@@ -782,7 +782,7 @@ class upstream {
         }
         $sql = "SELECT cm.id, m.name, s.section, s.component FROM {course_modules} cm JOIN {modules} m ON m.id = cm.module
             JOIN {course_sections} s ON s.id = cm.section
-            WHERE cm.course = ? AND cm.idnumber = '' AND cm.deletioninprogress = 0";
+            WHERE cm.course = ? AND (cm.idnumber IS NULL OR cm.idnumber = '') AND cm.deletioninprogress = 0";
         $out = [];
         foreach ($DB->get_records_sql($sql, [$course->id]) as $cm) {
             if (in_array($cm->name, model::TYPES, true) || ((int) $cm->section > 0 && !$cm->component && model::copyable($cm->name))) {
@@ -799,10 +799,9 @@ class upstream {
      * @param \stdClass $blueprint blueprint course
      */
     public static function link(\stdClass $run, \stdClass $blueprint): void {
-        (int) $run->id !== (int) $blueprint->id && (int) $run->id !== SITEID || throw new \moodle_exception(
-            'linkself',
-            'local_blueprint'
-        );
+        if ((int) $run->id === (int) $blueprint->id || (int) $run->id === SITEID || (int) $blueprint->id === SITEID) {
+            throw new \moodle_exception('linkself', 'local_blueprint');
+        }
         !self::leads_to($blueprint, (int) $run->id) || throw new \moodle_exception('linkcycle', 'local_blueprint');
         local\state::set('course', (int) $run->id, 'link', (string) (int) $blueprint->id);
     }
